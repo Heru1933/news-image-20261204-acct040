@@ -46,6 +46,15 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def is_png(path):
+    """True when the file starts with the PNG magic bytes."""
+    with open(path, "rb") as handle:
+        return handle.read(len(PNG_MAGIC)) == PNG_MAGIC
+
+
 def run():
     if not SOURCE.is_file():
         print("error: entry.png is missing next to main.py", file=sys.stderr)
@@ -54,7 +63,7 @@ def run():
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / OUTPUT_FILENAME
     shutil.copyfile(SOURCE, target)
-    if sha256_of(target) != sha256_of(SOURCE):
+    if not is_png(target) or sha256_of(target) != sha256_of(SOURCE):
         print("error: copied file does not match entry.png", file=sys.stderr)
         return 1
     print(
